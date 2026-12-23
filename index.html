@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Hi, Michael</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--u:min(calc(100vw / 819),calc(100vh / 1456))}
+@supports(height:1dvh){:root{--u:min(calc(100vw / 819),calc(100dvh / 1456))}}
+html,body{height:100%;overflow:hidden;background:#d9c8ff;font-family:Poppins,sans-serif;font-weight:700}
+body{display:flex;justify-content:center;align-items:center}
+.stage{position:relative;width:calc(819*var(--u));height:calc(1456*var(--u));overflow:hidden}
+.stage img{position:absolute;user-select:none;pointer-events:none}
+h1{position:absolute;left:0;width:100%;top:calc(722*var(--u));text-align:center;color:#5b3aa3;font-size:calc(52*var(--u));line-height:1.45;white-space:nowrap}
+.btn{position:absolute;z-index:2;left:calc(173*var(--u));width:calc(473*var(--u));height:calc(139*var(--u));background:#332463;color:#fff;border:calc(3*var(--u)) solid #fff;border-radius:99px;font:inherit;font-size:calc(40*var(--u));white-space:nowrap;cursor:pointer;transition:transform .15s}
+.btn:hover{transform:scale(1.03)}.btn:active{transform:scale(.96)}
+.btn:focus-visible{outline:3px solid #5b3aa3;outline-offset:3px}
+sup{font-size:.6em;line-height:0;vertical-align:.6em}
+.shake{animation:shake .4s}
+@keyframes shake{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);z-index:4;background:#fff;color:#332463;padding:10px 20px;border-radius:99px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .25s}
+#toast.on{opacity:1}
+#start{position:fixed;inset:0;z-index:5;border:0;background:#d9c8ff;color:#5b3aa3;font:inherit;font-size:24px;cursor:pointer}
+#start[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.btn,.shake{transition:none;animation:none}}
+</style>
+</head>
+<body>
+<main class="stage">
+<img class="us" src="us.png" alt="" style="left:calc(0*var(--u));top:calc(0*var(--u));width:calc(582*var(--u))">
+<img class="mikel" src="mikel.png" alt="" style="left:calc(483*var(--u));top:calc(0*var(--u));width:calc(336*var(--u))">
+<img class="himikel" src="himikel.png" alt="Hi, Michael" style="left:calc(82*var(--u));top:calc(316*var(--u));width:calc(655*var(--u))">
+<img class="gitar" src="gitar.png" alt="" style="left:calc(-87*var(--u));top:calc(796*var(--u));width:calc(291*var(--u))">
+<img class="piano" src="piano.png" alt="" style="left:calc(598*var(--u));top:calc(865*var(--u));width:calc(221*var(--u))">
+<img class="kukis" src="kukis.png" alt="" style="left:calc(-95*var(--u));top:calc(1102*var(--u));width:calc(267*var(--u))">
+<img class="kucing" src="kucing.png" alt="" style="left:calc(605*var(--u));top:calc(1165*var(--u));width:calc(207*var(--u))">
+<h1>Choose what u want</h1>
+<button class="btn" id="month" style="top:calc(828*var(--u))">2<sup>nd</sup> Monthversary</button>
+<button class="btn" id="xmas" style="top:calc(975*var(--u));font-size:calc(42*var(--u))">Christmas 2026</button>
+<button class="btn locked" style="top:calc(1122*var(--u));font-size:calc(37*var(--u))">Valentine’s Day 2027</button>
+<button class="btn locked" style="top:calc(1268*var(--u));font-size:calc(38*var(--u))">Michael’s 19<sup>th</sup> Bday</button>
+</main>
+<div id="toast" role="status"></div>
+<button id="start">tap to open ♡</button>
+<audio id="song" src="lagu-romansa.mp3" loop preload="auto"></audio>
+<script>
+// link 2nd monthversary
+const LINK_MONTHVERSARY = "https://heyzine.com/flip-book/95ff2fa78c.html";
+
+const $ = id => document.getElementById(id);
+let timer;
+function say(msg) {
+  $('toast').textContent = msg;
+  $('toast').classList.add('on');
+  clearTimeout(timer);
+  timer = setTimeout(() => $('toast').classList.remove('on'), 1600);
+}
+$('start').onclick = () => { $('song').play().catch(() => {}); $('start').hidden = true; };
+$('month').onclick = () => LINK_MONTHVERSARY ? location.href = LINK_MONTHVERSARY : say('link belum dipasang');
+$('xmas').onclick = () => location.href = 'natal.html';
+document.querySelectorAll('.locked').forEach(b => b.onclick = () => {
+  b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+  say('coming soon');
+});
+</script>
+</body>
+</html>

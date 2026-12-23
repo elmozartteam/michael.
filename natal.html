@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Merry Christmas, Michael</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght,SOFT@9..144,700,100&display=swap" rel="stylesheet">
+<style>
+@font-face{font-family:"Quiche";src:local("Quiche Bold"),url("quiche-bold.otf") format("opentype");font-weight:700;font-display:swap}
+:root{--maroon:#7b1f2d;--green:#213a2e;--cream:#f7ead8;--ink:#4a161d;--w:min(100vw,56.25vh)}
+@supports(height:1dvh){:root{--w:min(100vw,56.25dvh)}}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:var(--maroon);font-family:Quiche,Fraunces,Georgia,serif;font-weight:700}
+.screen{position:fixed;inset:0;display:flex;justify-content:center;visibility:hidden;background:var(--maroon)}
+.screen.on{visibility:visible}
+.stage{position:relative;width:var(--w);height:100%}
+img{display:block;user-select:none;-webkit-user-drag:none}
+button{font:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #f0c777;outline-offset:4px}
+.garland,.houses{position:absolute;left:0;width:100%}
+.garland{top:0}.houses{bottom:0}
+.open{position:absolute;top:18%;left:23%;width:54%}
+#gift{position:absolute;top:43%;left:22%;width:56%;-webkit-tap-highlight-color:transparent}
+#gift img{width:100%}
+#two{background:var(--green)}
+#two .stage{display:flex;flex-direction:column;align-items:center;padding-top:env(safe-area-inset-top)}
+.merry{width:calc(var(--w)*.62);position:relative;z-index:2}
+.paper{position:relative;width:calc(var(--w)*.8);aspect-ratio:808/1190;background:url(2paper.png) center/100% 100%;container-type:inline-size;z-index:1;margin-top:calc(var(--w)*-.02);max-height:72%}
+.letter{position:absolute;inset:15cqw 8cqw 5cqw;color:var(--ink);font-size:5cqw;line-height:1.42;overflow-y:auto}
+.letter p{margin-bottom:3cqw}
+.letter span{visibility:hidden}.letter span.v{visibility:visible}
+.trees{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:var(--w);pointer-events:none}
+.btn{position:relative;z-index:3;background:var(--maroon);color:var(--cream);border:2px solid var(--cream);border-radius:99px;padding:.7em 1.5em;font-size:calc(var(--w)*.042)}
+#watch{margin-top:calc(var(--w)*.04);opacity:0;visibility:hidden}
+#film{background:var(--maroon);flex-direction:column;align-items:center;gap:16px;padding:16px;z-index:5}
+#film video{max-width:100%;max-height:82%;min-height:0;border-radius:12px;border:4px solid var(--cream)}
+#film{justify-content:center}
+</style>
+</head>
+<body>
+<section class="screen on" id="one">
+  <div class="stage">
+    <img class="garland" src="1slayer.png" alt="">
+    <img class="open" src="1open.png" alt="open this, sayang">
+    <button id="gift" aria-label="Open the present"><img src="1kado.png" alt=""></button>
+    <img class="houses" src="1houses.png" alt="">
+  </div>
+</section>
+
+<section class="screen" id="two">
+  <div class="stage">
+    <img class="merry" src="2merry.png" alt="Merry Christmas">
+    <div class="paper">
+      <div class="letter" id="letter">
+        <p>Dear Michael,</p>
+        <p>Merry Christmas, baby. I hope this Christmas brings you happiness, always makes you smile, and brings you closer to God.</p>
+        <p>Sorry I don’t have a fancy present for you, but you know my heart belongs only to Michael Torang Halomoan Sihite.</p>
+        <p>Enjoy your Christmas with your family. I’m so proud of you for finishing so many Christmas duties. Be happy in Christ, and in me.</p>
+        <p>Natha always loves Michael.</p>
+      </div>
+    </div>
+    <button class="btn" id="watch">one more thing</button>
+    <img class="trees" src="2bottom.png" alt="">
+  </div>
+</section>
+
+<section class="screen" id="film">
+  <video id="video" src="natal.mp4" muted playsinline controls preload="metadata"></video>
+  <button class="btn" id="back">back to the letter</button>
+</section>
+
+<audio id="song" src="all-i-want.mp3" loop preload="auto"></audio>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const g = window.gsap;
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// pecah teks per huruf, posisinya tetap jadi tidak loncat saat diketik
+const chars = [];
+$('letter').querySelectorAll('p').forEach(p => {
+  const text = p.textContent; p.setAttribute('aria-label', text); p.textContent = '';
+  for (const c of text) {
+    const s = document.createElement('span');
+    s.textContent = c; s.setAttribute('aria-hidden', 'true'); p.append(s); chars.push(s);
+  }
+});
+
+let shown = 0, timer;
+function type() {
+  timer = setInterval(() => {
+    chars[shown++].classList.add('v');
+    const box = $('letter'), s = chars[shown - 1];
+    if (s.offsetTop > box.scrollTop + box.clientHeight - s.offsetHeight) box.scrollTop = s.offsetTop;
+    if (shown >= chars.length) finish();
+  }, 22);
+}
+function finish() {
+  clearInterval(timer);
+  chars.forEach(s => s.classList.add('v'));
+  shown = chars.length;
+  $('watch').style.visibility = 'visible';
+  $('watch').style.opacity = 1;
+}
+$('letter').addEventListener('click', () => { if (shown < chars.length) finish(); });
+
+// gerak di layar pertama: tulisan dan kado saja
+let idle = [];
+if (g && !calm) {
+  idle = [
+    g.to('.open', { y: -8, duration: 1.8, yoyo: true, repeat: -1, ease: 'sine.inOut' }),
+    g.to('#gift img', { keyframes: { rotation: [0, -3, 3, -2, 0] }, duration: .9, repeat: -1, repeatDelay: 1.4, transformOrigin: '50% 90%' })
+  ];
+}
+
+function toLetter() {
+  $('two').classList.add('on');
+  $('one').classList.remove('on');
+  document.body.style.background = 'var(--green)';
+  if (g && !calm) g.from('#two', { opacity: 0, duration: .5 });
+  setTimeout(type, 400);
+}
+
+let opened = false;
+$('gift').addEventListener('click', () => {
+  if (opened) return;
+  opened = true;
+  $('song').play().catch(() => {});
+  idle.forEach(t => t.kill());
+  if (!g || calm) return toLetter();
+  g.timeline({ onComplete: toLetter })
+    .to('#gift img', { scaleY: .9, scaleX: 1.06, duration: .18, transformOrigin: '50% 100%' })
+    .to('#gift img', { scale: 1.15, rotation: 0, duration: .3, ease: 'back.out(2)' })
+    .to('#gift img', { scale: 1.4, opacity: 0, duration: .35, ease: 'power2.in' });
+});
+
+$('watch').addEventListener('click', () => {
+  $('film').classList.add('on');
+  $('video').currentTime = 0;
+  $('video').play().catch(() => {});
+});
+$('back').addEventListener('click', () => {
+  $('video').pause();
+  $('film').classList.remove('on');
+});
+</script>
+</body>
+</html>
